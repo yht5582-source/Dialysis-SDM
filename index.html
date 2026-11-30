@@ -298,6 +298,112 @@ ol.path li .pl{color:var(--ink-3);font-size:12.5px}
   .mm-root{order:-1}
 }
 </style>
+<style>
+/* print-hierarchy:start */
+@media print {
+  :root {
+    --paper-ink: #17232e;
+    --paper-muted: #3a4755;
+    --paper-rule: #718190;
+    --paper-accent: #1c4861;
+    --paper-warning: #742c24;
+    --paper-fill: #eff4f7;
+  }
+  :where(main, article, section, .card, .panel, .printreport) :is(h2, h3):not(:where(.mm *, .mind *, .mindmap *, .map-node *, .quiz-card *, .q-card *)),
+  :is(.section-title, .sectiontitle, .report-section-title, .paper-section-title) {
+    color: var(--paper-ink);
+    line-height: 1.3;
+    break-after: avoid;
+    page-break-after: avoid;
+    border-bottom: 1pt solid var(--paper-rule);
+    padding-block-end: 0.24em;
+  }
+  :is(h1, h4, summary, caption) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  :is(.print-header, .print-head, .print-heading, .paper-title) {
+    color: var(--paper-ink);
+    border-top: 3pt solid var(--paper-accent);
+    border-bottom: 0.75pt solid var(--paper-rule);
+    padding-block: 0.45em;
+    margin-block-end: 0.65em;
+    break-inside: avoid;
+  }
+  :is(.print-header, .print-head, .print-heading) h1 {
+    color: var(--paper-ink);
+    line-height: 1.21;
+    margin: 0 0 0.28em;
+  }
+  :is(.print-header, .print-head, .print-heading) p { margin: 0; color: var(--paper-muted); }
+  :is(.metric, .metric-box, .kpi-card, .summary-item, .score-card, .print-box, .risk-card, .paper-key) {
+    border: 0.75pt solid var(--paper-rule);
+    border-block-start: 2pt solid var(--paper-accent);
+    background: var(--paper-fill);
+    color: var(--paper-ink);
+  }
+  :is(.metric, .metric-box, .kpi-card, .summary-item, .score-card, .print-box, .risk-card, .paper-key) :is(b, strong, .value, .score-num, .kpi-value) {
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  :is(.verdict, .result-head, .result-header, .result-top, .mi-verdict, .paper-decision) {
+    color: var(--paper-ink);
+    border-inline-start: 3pt solid var(--paper-accent);
+    padding-inline-start: 0.65em;
+    break-after: avoid;
+  }
+  :is(.warn, .warning, .warnings, .danger, .urgent, .alarm, .alert, .alert-box, .alert-danger, .alert-warning, .paper-warning) {
+    border-inline-start: 3pt solid var(--paper-warning);
+    padding-inline-start: 0.65em;
+  }
+  :is(.warn, .warning, .warnings, .danger, .urgent, .alarm, .alert-danger, .paper-warning) :is(h2,h3,h4,strong,b) {
+    color: var(--paper-warning);
+  }
+  :is(.paper-title,.paper-section-title,.paper-decision,.paper-key,.paper-warning,.paper-meta,.paper-line) { display: block; }
+  .paper-title { font-size: 17pt; font-weight: 750; }
+  .paper-section-title { font-weight: 750; margin-block: 0.38em 0.12em; }
+  :is(.paper-key,.paper-warning,.paper-decision) { padding-block: 0.18em; margin-block: 0.2em; }
+  .paper-decision { font-weight: 750; }
+  .paper-meta { color: var(--paper-muted); }
+  :is(main, article, section, .printreport, #printArea, #printReport) :is(thead, tfoot) { break-inside: avoid; }
+  :is(main, article, section, .printreport, #printArea, #printReport) thead { display: table-header-group; }
+  :is(main, article, section, .printreport, #printArea, #printReport) :is(th,td) { vertical-align: top; }
+  :is(main, article, section, .printreport, #printArea, #printReport) thead th {
+    color: var(--paper-ink);
+    border-block-end: 1pt solid var(--paper-rule);
+    font-weight: 750;
+  }
+  :is(main, article, section, .printreport) :is(p,li,pre) { orphans: 2; widows: 2; }
+
+  :is(#sdmPrintReport) { overflow-wrap: anywhere; }
+  :is(#sdmPrintReport) :is(h1,.paper-title) {
+    color: var(--paper-ink); font-size: 17pt; font-weight: 750; line-height: 1.19;
+    border-block-end: 1pt solid var(--paper-rule); padding-block-end: 0.34em;
+    break-after: avoid;
+  }
+  :is(pre#sdmPrintReport, #sdmPrintReport pre) {
+    font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%;
+  }
+}
+/* print-hierarchy:end */
+</style>
+<style>
+#sdmPrintReport{display:none}
+@media print {
+  @page sdm-report{size:A4;margin:13mm 14mm}
+  body.sdm-print-mode{display:block!important;margin:0!important;background:#fff!important;color:#17232e}
+  body.sdm-print-mode > :not(#sdmPrintReport){display:none!important}
+  body.sdm-print-mode > #sdmPrintReport{display:block!important;page:sdm-report;max-width:none;margin:0;padding:0;font:11pt/1.43 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+  #sdmPrintReport .print-header h1{font-size:18pt}
+  #sdmPrintReport section{margin:0 0 8pt;break-inside:auto}
+  #sdmPrintReport h2{font-size:12pt;margin:0 0 4pt}
+  #sdmPrintReport ul{margin:0;padding-left:1.25em}
+  #sdmPrintReport li{margin:.18em 0;break-inside:avoid;overflow-wrap:anywhere}
+  #sdmPrintReport .sdm-paper-decision{border-inline-start:3pt solid #1c4861;padding-inline-start:8pt}
+  #sdmPrintReport .sdm-paper-decision li:first-child{font-weight:750}
+  #sdmPrintReport .sdm-paper-metrics li{font-variant-numeric:tabular-nums}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1299,7 +1405,43 @@ function summary(s, date) {
   return L.join('\n');
 }
 
-const api = { TH, LAYERS, F, OPT, VALS, FIT, QUIZ, COMORB, TXCI, ABD, SURE, REIN, PATHS, SCALES, OUT_SETS, OUT_HEAD, charlson, rein, scoreScale, outcomes, outcomeRow, filled, evaluate, summary, today };
+
+function reportSections(s, date) {
+  const raw = summary(s,date).split('\n'), title = raw.shift();
+  const take = prefix => {
+    const i = raw.findIndex(line => line.startsWith(prefix));
+    return i < 0 ? '' : raw.splice(i,1)[0];
+  };
+  const choice = take('病人選擇：') || '病人選擇：尚未記錄';
+  const stage = take('階段：'), cap = take('決策能力：');
+  const prognosis = take('預後：'), timing = take('時程：');
+  const priorities = take('病人最在意：') || '病人最在意：尚未記錄';
+  const metricLine = take('預後指標：');
+  const metrics = metricLine ? metricLine.slice('預後指標：'.length).split('；') : [];
+  const decision = take('綜合建議：') || take('病人提出討論停止透析；');
+  const agreement = take('SURE：'), understanding = take('理解確認：'), fit = take('價值契合：');
+  const sourceOptions = take('已討論選項：');
+  const options = sourceOptions ? evaluate(s).opts : [];
+  const follow = take('後續：'), advance = take('預立醫療：');
+  const actions = follow ? follow.slice('後續：'.length).split('；') : [];
+  const optionGroups = [['可行','ok'],['需評估','eval'],['不建議','no']].flatMap(([label, key]) => {
+    const names = options.filter(x => x.st === key).map(x => x.t);
+    return names.length ? [label + '：' + names.join('、')] : [];
+  });
+  return {title, meta:[stage,cap].filter(Boolean), groups:[
+    {title:'決策摘要',kind:'decision',items:[choice,priorities,prognosis,decision].filter(Boolean)},
+    {title:'關鍵指標與準備時程',kind:'metrics',items:[...metrics,timing].filter(Boolean)},
+    {title:'選項評估（不等於已討論或同意）',kind:'options',items:optionGroups},
+    {title:'待辦與追蹤',kind:'actions',items:[...actions,advance].filter(Boolean)},
+    {title:'理解確認與其他紀錄',kind:'detail',items:[agreement,understanding,fit,...raw].filter(Boolean)}
+  ].filter(g=>g.items.length)};
+}
+function reportText(s,date) {
+  const r=reportSections(s,date), numbers=['一','二','三','四','五'];
+  return [r.title,...r.meta,...r.groups.flatMap((g,i)=>['',numbers[i]+'、'+g.title,...g.items.map(x=>'・'+x)])].join('\n');
+}
+
+const api = { TH, LAYERS, F, OPT, VALS, FIT, QUIZ, COMORB, TXCI, ABD, SURE, REIN, PATHS, SCALES, OUT_SETS, OUT_HEAD, charlson, rein, scoreScale, outcomes, outcomeRow, filled, evaluate, summary, reportSections, reportText, today };
 if (typeof module !== 'undefined') module.exports = api;
 return api;
 })();
@@ -1548,7 +1690,7 @@ function renderStatus() {
   $('status').innerHTML = `<div class="kbox">${big[0]}<small>${big[1]}</small></div>
     <div class="grow"><div class="phase">${esc(stage)}</div><div class="prog"><i style="width:${Math.round(done / tot * 100)}%"></i></div></div>
     ${P.level ? `<span class="prg ${P.level}">${PRG[P.level]}</span>` : ''}
-    <div class="acts"><button class="btn sm primary" type="button" id="copySum">複製 SDM 紀錄</button><button class="btn sm" type="button" id="resetAll">清除</button></div>`;
+    <div class="acts"><button class="btn sm primary" type="button" id="copySum">複製 SDM 紀錄</button><button class="btn sm" type="button" id="printSum">列印 SDM 報告</button><button class="btn sm" type="button" id="resetAll">清除</button></div>`;
 }
 
 function renderAsks() {
@@ -1795,11 +1937,27 @@ document.addEventListener('click', e => {
   if (qb) { const x = SDM.QUIZ.find(q => q.id === qb.dataset.qid); const a = qb.dataset.qa === '1'; S._q[x.id] = a; log(`理解確認第 ${SDM.QUIZ.indexOf(x) + 1} 題：${a === x.a ? '答對' : '答錯，已說明'}`); renderAll(); return; }
   if (e.target.id === 'valClear') { if (confirm('清除價值澄清的作答？')) { S._v = {}; renderVals(); renderAll(); } return; }
   if (e.target.id === 'quizClear') { S._q = {}; renderAll(); return; }
-  if (e.target.id === 'copySum') { copyText(SDM.summary(S)); return; }
+  if (e.target.id === 'copySum') { copyText(SDM.reportText(S)); return; }
+  if (e.target.id === 'printSum') { printSDMReport(); return; }
   if (e.target.id === 'resetAll') { if (confirm('清除所有輸入？')) { S = blank(); renderVals(); renderAll(); toast('已清除'); } return; }
   if (e.target.id === 'expandAll') { const ds = [...document.querySelectorAll('#sheet details.layer')]; const open = !ds.every(x => x.open); ds.forEach(x => x.open = open); e.target.textContent = open ? '全部收合' : '全部展開'; return; }
   const c = e.target.closest('[data-case]'); if (c) { loadCase(CASES[+c.dataset.case]); return; }
 });
+
+
+function printSDMReport() {
+  const paper = document.getElementById('sdmPrintReport');
+  const report = SDM.reportSections(S);
+  const headings = ['一','二','三','四','五'];
+  paper.innerHTML = '<div class="print-header"><h1>'+esc(report.title)+'</h1>'+report.meta.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+report.groups.map((g,i)=>'<section class="sdm-paper-'+g.kind+'"><h2>'+headings[i]+'、'+esc(g.title)+'</h2><ul>'+g.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('');
+  document.body.classList.add('sdm-print-mode');
+  try { window.print(); } catch(e) { clearSDMPrint(); throw e; }
+}
+function clearSDMPrint(){
+  document.body.classList.remove('sdm-print-mode');
+  document.getElementById('sdmPrintReport').replaceChildren();
+}
+window.addEventListener('afterprint',clearSDMPrint);
 
 function copyText(t, msg) {
   const done = () => toast(msg || 'SDM 紀錄已複製，可貼到病歷');
@@ -1976,5 +2134,6 @@ renderSheet(); renderCases(); renderDemos(); renderExam(); renderVals(); renderA
 (() => { let t = location.hash.slice(1); if (!TABS.includes(t)) { try { t = localStorage.getItem(LS + '-tab') || 'ws'; } catch (e) { t = 'ws'; } } showTab(TABS.includes(t) ? t : 'ws'); })();
 document.querySelectorAll('#sheet details.layer').forEach((dt, i) => { if (i < 2) dt.open = true; });
 </script>
+<main id="sdmPrintReport" aria-label="末期腎臟病 SDM 報告"></main>
 </body>
 </html>
