@@ -395,6 +395,8 @@ ol.path li .pl{color:var(--ink-3);font-size:12.5px}
   body.sdm-print-mode > :not(#sdmPrintReport){display:none!important}
   body.sdm-print-mode > #sdmPrintReport{display:block!important;page:sdm-report;max-width:none;margin:0;padding:0;font:11pt/1.43 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
   #sdmPrintReport .print-header h1{font-size:18pt}
+  #sdmPrintReport .sdm-paper-meta{margin:0 0 8pt;color:#3a4755;font-size:10pt}
+  #sdmPrintReport .sdm-paper-meta p{margin:1pt 0}
   #sdmPrintReport .sdm-paper-eyebrow{font-size:9pt;font-weight:750;letter-spacing:.11em;color:#1c4861;margin-bottom:2pt}
   #sdmPrintReport section{margin:0 0 8pt;break-inside:auto}
   #sdmPrintReport h2{font-size:12pt;margin:0 0 4pt}
@@ -1449,7 +1451,8 @@ function reportSections(s, date) {
 }
 function reportText(s,date) {
   const r=reportSections(s,date), numbers=['一','二','三','四','五'];
-  return [r.title,...r.meta,...r.groups.flatMap((g,i)=>['',numbers[i]+'、'+g.title,...g.items.map(x=>'・'+x)])].join('\n');
+  const blocks=r.groups.map((g,i)=>['',numbers[i]+'、'+g.title,...g.items.map(x=>'・'+x)]);
+  return [r.title,...blocks[0],...(r.meta.length?['',...r.meta]:[]),...blocks.slice(1).flat()].join('\n');
 }
 
 const api = { TH, LAYERS, F, OPT, VALS, FIT, QUIZ, COMORB, TXCI, ABD, SURE, REIN, PATHS, SCALES, OUT_SETS, OUT_HEAD, charlson, rein, scoreScale, outcomes, outcomeRow, filled, evaluate, summary, reportSections, reportText, today };
@@ -1982,7 +1985,9 @@ function printSDMReport() {
     if(g.kind==='decision')return '<p class="sdm-paper-lead">'+esc(g.items[0])+'</p>'+list('ul',g.items.slice(1));
     return list(g.kind==='actions'?'ol':'ul',g.items);
   };
-  paper.innerHTML = '<div class="print-header"><div class="sdm-paper-eyebrow">共同決策｜臨床紀錄</div><h1>'+esc(report.title)+'</h1>'+report.meta.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+report.groups.map((g,i)=>'<section class="sdm-paper-'+g.kind+'"><h2>'+headings[i]+'、'+esc(g.title)+'</h2>'+content(g)+'</section>').join('');
+  const sections=report.groups.map((g,i)=>'<section class="sdm-paper-'+g.kind+'"><h2>'+headings[i]+'、'+esc(g.title)+'</h2>'+content(g)+'</section>');
+  const meta=report.meta.length?'<div class="sdm-paper-meta">'+report.meta.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':'';
+  paper.innerHTML = '<div class="print-header"><div class="sdm-paper-eyebrow">共同決策｜臨床紀錄</div><h1>'+esc(report.title)+'</h1></div>'+sections[0]+meta+sections.slice(1).join('');
   document.body.classList.add('sdm-print-mode');
   try { window.print(); } catch(e) { clearSDMPrint(); throw e; }
 }
