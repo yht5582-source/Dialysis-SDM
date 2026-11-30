@@ -395,12 +395,20 @@ ol.path li .pl{color:var(--ink-3);font-size:12.5px}
   body.sdm-print-mode > :not(#sdmPrintReport){display:none!important}
   body.sdm-print-mode > #sdmPrintReport{display:block!important;page:sdm-report;max-width:none;margin:0;padding:0;font:11pt/1.43 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
   #sdmPrintReport .print-header h1{font-size:18pt}
+  #sdmPrintReport .sdm-paper-eyebrow{font-size:9pt;font-weight:750;letter-spacing:.11em;color:#1c4861;margin-bottom:2pt}
   #sdmPrintReport section{margin:0 0 8pt;break-inside:auto}
   #sdmPrintReport h2{font-size:12pt;margin:0 0 4pt}
-  #sdmPrintReport ul{margin:0;padding-left:1.25em}
+  #sdmPrintReport :is(ul,ol){margin:0;padding-left:1.25em}
   #sdmPrintReport li{margin:.18em 0;break-inside:avoid;overflow-wrap:anywhere}
-  #sdmPrintReport .sdm-paper-decision{border-inline-start:3pt solid #1c4861;padding-inline-start:8pt}
-  #sdmPrintReport .sdm-paper-decision li:first-child{font-weight:750}
+  #sdmPrintReport .sdm-paper-decision{border:1pt solid #728490;border-inline-start:3pt solid #1c4861;padding:6pt 8pt;background:#eff5f7;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #sdmPrintReport .sdm-paper-lead{margin:0 0 4pt;font-size:13pt;font-weight:800;color:#132f40}
+  #sdmPrintReport .sdm-paper-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #sdmPrintReport .sdm-paper-table :is(th,td){text-align:left;border:0.6pt solid #83919c;padding:3pt 6pt;vertical-align:top;overflow-wrap:anywhere}
+  #sdmPrintReport .sdm-paper-table th:first-child{width:27%}
+  #sdmPrintReport .sdm-paper-table thead th{background:#e7edf1;color:#17232e;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #sdmPrintReport .sdm-paper-table tr{break-inside:avoid}
+  #sdmPrintReport .sdm-paper-note{margin:4pt 0 0;border-inline-start:2pt solid #796124;padding-inline-start:6pt}
+  #sdmPrintReport .sdm-paper-actions{border-inline-start:2pt solid #486555;padding-inline-start:7pt}
   #sdmPrintReport .sdm-paper-metrics li{font-variant-numeric:tabular-nums}
 }
 </style>
@@ -1415,13 +1423,16 @@ function reportSections(s, date) {
   const choice = take('病人選擇：') || '病人選擇：尚未記錄';
   const stage = take('階段：'), cap = take('決策能力：');
   const prognosis = take('預後：'), timing = take('時程：');
+  const evaluated = evaluate(s), P = evaluated.P;
+  const shortPrognosis = prognosis ? '預後：' + ({good:'無明顯不利因素',guarded:'有不利因素',poor:'預後不良'}[P.level] || '待確認') + (P.rpa ? '；符合 RPA 可考慮不透析條件' : '') : '';
+  const prognosisBasis = P.flags.length ? '預後依據：' + P.flags.join('、') : '';
   const priorities = take('病人最在意：') || '病人最在意：尚未記錄';
   const metricLine = take('預後指標：');
   const metrics = metricLine ? metricLine.slice('預後指標：'.length).split('；') : [];
   const decision = take('綜合建議：') || take('病人提出討論停止透析；');
   const agreement = take('SURE：'), understanding = take('理解確認：'), fit = take('價值契合：');
   const sourceOptions = take('已討論選項：');
-  const options = sourceOptions ? evaluate(s).opts : [];
+  const options = sourceOptions ? evaluated.opts : [];
   const follow = take('後續：'), advance = take('預立醫療：');
   const actions = follow ? follow.slice('後續：'.length).split('；') : [];
   const optionGroups = [['可行','ok'],['需評估','eval'],['不建議','no']].flatMap(([label, key]) => {
@@ -1429,11 +1440,11 @@ function reportSections(s, date) {
     return names.length ? [label + '：' + names.join('、')] : [];
   });
   return {title, meta:[stage,cap].filter(Boolean), groups:[
-    {title:'決策摘要',kind:'decision',items:[choice,priorities,prognosis,decision].filter(Boolean)},
+    {title:'決策摘要',kind:'decision',items:[choice,shortPrognosis,priorities,decision].filter(Boolean)},
     {title:'關鍵指標與準備時程',kind:'metrics',items:[...metrics,timing].filter(Boolean)},
     {title:'選項評估（不等於已討論或同意）',kind:'options',items:optionGroups},
     {title:'待辦與追蹤',kind:'actions',items:[...actions,advance].filter(Boolean)},
-    {title:'理解確認與其他紀錄',kind:'detail',items:[agreement,understanding,fit,...raw].filter(Boolean)}
+    {title:'理解確認與其他紀錄',kind:'detail',items:[prognosisBasis,agreement,understanding,fit,...raw].filter(Boolean)}
   ].filter(g=>g.items.length)};
 }
 function reportText(s,date) {
@@ -1949,7 +1960,29 @@ function printSDMReport() {
   const paper = document.getElementById('sdmPrintReport');
   const report = SDM.reportSections(S);
   const headings = ['一','二','三','四','五'];
-  paper.innerHTML = '<div class="print-header"><h1>'+esc(report.title)+'</h1>'+report.meta.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+report.groups.map((g,i)=>'<section class="sdm-paper-'+g.kind+'"><h2>'+headings[i]+'、'+esc(g.title)+'</h2><ul>'+g.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('');
+  const cells = (items, labels) => items.map(line => {
+    const label = labels.find(x => line.startsWith(x));
+    return label ? [label,line.slice(label.length).replace(/^[：: ]*/, '')] : ['補充',line];
+  });
+  const table = (a,b,rows) => '<table class="sdm-paper-table"><thead><tr><th scope="col">'+a+'</th><th scope="col">'+b+'</th></tr></thead><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>';
+  const list = (tag,items) => '<'+tag+'>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+tag+'>';
+  const metricLabels = ['意外問題','KPS','Charlson','白蛋白','REIN'];
+  const optionsLabels = ['可行','需評估','不建議'];
+  const content = g => {
+    if(g.kind==='metrics'){
+      const stage=report.meta.find(x=>x.startsWith('階段：')) || '';
+      const egfr=stage.match(/(?:^|；)eGFR ([\d.]+)/);
+      const metrics=cells(g.items.filter(x=>!x.startsWith('時程：')),metricLabels);
+      for(const row of metrics)if(row[0]==='白蛋白')row[1]+=' g/dL';
+      if(egfr)metrics.unshift(['eGFR',egfr[1]+' mL/min/1.73 m²']);
+      const timing=g.items.filter(x=>x.startsWith('時程：'));
+      return (metrics.length ? table('指標','記錄值',metrics) : '') + timing.map(x=>'<p class="sdm-paper-note">'+esc(x)+'</p>').join('');
+    }
+    if(g.kind==='options')return table('評估狀態','選項',cells(g.items,optionsLabels));
+    if(g.kind==='decision')return '<p class="sdm-paper-lead">'+esc(g.items[0])+'</p>'+list('ul',g.items.slice(1));
+    return list(g.kind==='actions'?'ol':'ul',g.items);
+  };
+  paper.innerHTML = '<div class="print-header"><div class="sdm-paper-eyebrow">共同決策｜臨床紀錄</div><h1>'+esc(report.title)+'</h1>'+report.meta.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+report.groups.map((g,i)=>'<section class="sdm-paper-'+g.kind+'"><h2>'+headings[i]+'、'+esc(g.title)+'</h2>'+content(g)+'</section>').join('');
   document.body.classList.add('sdm-print-mode');
   try { window.print(); } catch(e) { clearSDMPrint(); throw e; }
 }
